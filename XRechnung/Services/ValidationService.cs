@@ -33,7 +33,7 @@ namespace XRechnung.Services
 
             try
             {
-                // Step 1: Check well-formedness
+                // Check well-formedness
                 var wellFormedResult = await _xmlValidator.IsWellFormedAsync(xmlPath).ConfigureAwait(false);
                 if (!wellFormedResult.IsSuccess)
                 {
@@ -52,7 +52,7 @@ namespace XRechnung.Services
                     Message = "✓ XML is well-formed."
                 });
 
-                // Step 2: Determine document type
+                // Determine document type
                 var documentTypeResult = await _xmlValidator.GetInvoiceTypeAsync(xmlPath).ConfigureAwait(false);
                 if (!documentTypeResult.IsSuccess)
                 {
@@ -79,7 +79,7 @@ namespace XRechnung.Services
                     Message = $"📋 Detected document type: {documentTypeName}"
                 });
 
-                // Step 3: Get Schematron path
+                // Get Schematron path
                 var xmlValidatorService = (XmlValidator)_xmlValidator;
                 var xsltPath = xmlValidatorService.GetSchematronXslPath(documentType);
                 
@@ -94,7 +94,7 @@ namespace XRechnung.Services
                     return CreateValidationResult(xmlPath, documentType, messages, stopwatch.Elapsed, false);
                 }
 
-                // Step 4: Run Schematron validation
+                // Run Schematron validation
                 var schematronResult = await _schematronValidator.ValidateAsync(xmlPath, xsltPath).ConfigureAwait(false);
                 if (!schematronResult.IsSuccess)
                 {

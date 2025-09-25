@@ -41,7 +41,7 @@ namespace XRechnung.Services
             {
                 var tempOutputPath = Path.Combine(Path.GetTempPath(), $"xrechnung_validation_{Guid.NewGuid()}.xml");
 
-                // Get or compile XSLT (cached for performance)
+                // Get or compile XSLT 
                 var executable = await GetOrCompileXsltAsync(xsltPath).ConfigureAwait(false);
                 if (executable == null)
                     return Result<IReadOnlyList<ValidationMessage>>.Failure($"Failed to compile XSLT: {xsltPath}");
@@ -66,7 +66,7 @@ namespace XRechnung.Services
                 var messages = await ParseSvrlOutputAsync(tempOutputPath).ConfigureAwait(false);
                 
                 // Cleanup temp file
-                try { File.Delete(tempOutputPath); } catch { /* Best effort cleanup */ }
+                try { File.Delete(tempOutputPath); } catch { }
                 
                 return Result<IReadOnlyList<ValidationMessage>>.Success(messages);
             }
@@ -99,7 +99,7 @@ namespace XRechnung.Services
                 }
                 catch
                 {
-                    return null!; // Will be handled by caller
+                    return null!; 
                 }
             });
         }
@@ -119,7 +119,7 @@ namespace XRechnung.Services
                 var nsManager = new XmlNamespaceManager(xmlDoc.NameTable);
                 nsManager.AddNamespace("svrl", "http://purl.oclc.org/dsdl/svrl");
 
-                // Process failed assertions (errors)
+                // errors
                 var failedAsserts = xmlDoc.SelectNodes("//svrl:failed-assert", nsManager);
                 if (failedAsserts != null)
                 {
@@ -129,7 +129,7 @@ namespace XRechnung.Services
                     }
                 }
 
-                // Process successful reports (warnings)
+                // warnings
                 var successfulReports = xmlDoc.SelectNodes("//svrl:successful-report", nsManager);
                 if (successfulReports != null)
                 {
@@ -139,7 +139,7 @@ namespace XRechnung.Services
                     }
                 }
 
-                // Add success message if no issues found
+                //  success message 
                 if (messages.Count == 0)
                 {
                     messages.Add(new ValidationMessage

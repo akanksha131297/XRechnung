@@ -1,8 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.Windows;
-using System.Windows.Input;
 using Microsoft.Win32;
-using XRechnung.Core.Commands;
 using XRechnung.Core.Interfaces;
 using XRechnung.Core.ViewModels;
 using XRechnung.Model;
@@ -46,22 +44,12 @@ namespace XRechnung.ViewModels
 
         public bool HasSelectedFile => !string.IsNullOrEmpty(SelectedFilePath);
         public bool CanValidate => HasSelectedFile && !IsValidating;
-
-        // Commands
-        public ICommand SelectFileCommand { get; }
-        public ICommand ValidateCommand { get; }
-        public ICommand ClearCommand { get; }
-
         public MainWindowViewModel(IValidationService validationService)
         {
             _validationService = validationService ?? throw new ArgumentNullException(nameof(validationService));
-
-            SelectFileCommand = new AsyncRelayCommand(SelectFileAsync);
-            ValidateCommand = new AsyncRelayCommand(ValidateAsync, () => CanValidate);
-            ClearCommand = new AsyncRelayCommand(ClearAsync);
         }
 
-        private async Task SelectFileAsync()
+        public async Task SelectFileAsync()
         {
             var dialog = new OpenFileDialog
             {
@@ -75,8 +63,7 @@ namespace XRechnung.ViewModels
                 await ValidateAsync().ConfigureAwait(false);
             }
         }
-
-        private async Task ValidateAsync()
+        public async Task ValidateAsync()
         {
             if (string.IsNullOrWhiteSpace(SelectedFilePath))
                 return;
@@ -133,18 +120,12 @@ namespace XRechnung.ViewModels
                 IsValidating = false;
             }
         }
-
-        private async Task ClearAsync()
+        
+        public void Clear()
         {
-            await Task.Run(() =>
-            {
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    ClearValidationMessages();
-                    SelectedFilePath = string.Empty;
-                    StatusMessage = "Ready";
-                });
-            });
+            ClearValidationMessages();
+            SelectedFilePath = string.Empty;
+            StatusMessage = "Ready";
         }
 
         private void ClearValidationMessages() => ValidationMessages.Clear();
@@ -153,7 +134,6 @@ namespace XRechnung.ViewModels
         {
             base.OnPropertyChanged(propertyName);
             
-            // Update dependent properties
             if (propertyName == nameof(SelectedFilePath))
             {
                 OnPropertyChanged(nameof(HasSelectedFile));

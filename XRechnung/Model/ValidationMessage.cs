@@ -19,7 +19,6 @@ namespace XRechnung.Model
         public int? LineNumber { get; set; }
         public string? XPath { get; set; }
         public string? RuleId { get; set; }
-        public string? Context { get; set; }
     }
 
     public enum XRechnungDocumentType

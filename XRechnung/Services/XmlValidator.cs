@@ -42,7 +42,7 @@ namespace XRechnung.Services
                 using var reader = XmlReader.Create(xmlPath, settings);
                 while (await reader.ReadAsync().ConfigureAwait(false))
                 {
-                    // Just reading through to check well-formedness
+                    //  read  to check well-formedness
                 }
 
                 return Result<bool>.Success(true);
