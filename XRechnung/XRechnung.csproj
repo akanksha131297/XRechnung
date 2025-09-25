@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\icon.ico" />
+    <None Remove="Assets\logo-kosit.png" />
+    <None Remove="Resources\schematron\cii\XRechnung-CII-validation.xsl" />
+    <None Remove="Resources\schematron\ubl\XRechnung-UBL-validation.xsl" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\schematron\cii\XRechnung-CII-validation.xsl">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\schematron\ubl\XRechnung-UBL-validation.xsl">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Resources\Schema\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="SaxonHE10Net31" Version="10.9.15" />
+    <PackageReference Include="SaxonHE10Net31Api" Version="10.9.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\icon.ico" />
+    <Resource Include="Assets\logo-kosit.png" />
+  </ItemGroup>
+
+</Project>

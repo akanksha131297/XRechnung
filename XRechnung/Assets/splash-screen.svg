@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8fafc;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e2e8f0;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#0078d4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#106ebe;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="400" height="200" fill="url(#bgGradient)" rx="8"/>
+  
+  <!-- German flag accent -->
+  <rect x="0" y="0" width="8" height="67" fill="#000000" rx="8 0 0 0"/>
+  <rect x="0" y="67" width="8" height="66" fill="#dd0000"/>
+  <rect x="0" y="133" width="8" height="67" fill="#ffce00" rx="0 0 0 8"/>
+  
+  <!-- Main logo/icon area -->
+  <circle cx="100" cy="100" r="35" fill="url(#logoGradient)" opacity="0.1"/>
+  
+  <!-- Document icon -->
+  <rect x="80" y="80" width="25" height="32" rx="2" fill="#0078d4" opacity="0.8"/>
+  <rect x="82" y="82" width="21" height="28" rx="1" fill="white"/>
+  
+  <!-- Folded corner -->
+  <polygon points="95,82 105,82 105,92 95,82" fill="#0078d4" opacity="0.3"/>
+  
+  <!-- Document lines -->
+  <line x1="85" y1="88" x2="98" y2="88" stroke="#6b7280" stroke-width="1"/>
+  <line x1="85" y1="92" x2="100" y2="92" stroke="#6b7280" stroke-width="1"/>
+  <line x1="85" y1="96" x2="97" y2="96" stroke="#6b7280" stroke-width="1"/>
+  <line x1="85" y1="100" x2="100" y2="100" stroke="#6b7280" stroke-width="1"/>
+  
+  <!-- Checkmark -->
+  <circle cx="115" cy="105" r="12" fill="#22c55e"/>
+  <path d="m110 105 3 3 6-6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Title -->
+  <text x="200" y="85" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="600" fill="#1e293b">XRechnung Validator</text>
+  
+  <!-- Subtitle -->
+  <text x="200" y="105" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#64748b">KoSIT Compliance Validation Tool</text>
+  
+  <!-- Features -->
+  <text x="200" y="125" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">✓ CII &amp; UBL Format Support</text>
+  <text x="200" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">✓ XSD &amp; Schematron Validation</text>
+  <text x="200" y="155" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">✓ Official KoSIT Standards</text>
+  
+  <!-- Version -->
+  <text x="340" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#94a3b8">Version 1.0.0</text>
+</svg>
