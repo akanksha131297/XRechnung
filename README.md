@@ -12,14 +12,15 @@
 1. *Clone or download* this project
 2. *Open terminal* in the project root directory
 3. *Build the project*:
-   bash
+   ```bash
    cd XRechnung
    dotnet build
+   ```
    
 4. *Run the application*:
-   bash
+   ```bash
    dotnet run
-   
+   ```
 
 Alternatively, open XRechnung.sln in Visual Studio and press F5.
 
