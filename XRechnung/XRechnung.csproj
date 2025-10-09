@@ -11,17 +11,37 @@
   <ItemGroup>
     <None Remove="Assets\icon.ico" />
     <None Remove="Assets\logo-kosit.png" />
-    <None Remove="Resources\schematron\cii\XRechnung-CII-validation.xsl" />
-    <None Remove="Resources\schematron\ubl\XRechnung-UBL-validation.xsl" />
+    <None Remove="Resources\schematron\common.sch" />
+    <None Remove="Resources\schematron\ubl\XRechnung-UBL-validation.sch" />
+   
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Resources\schematron\cii\XRechnung-CII-validation.xsl">
+    <Content Include="Resources\schematronTools\CEN-EN16931-UBL.sch">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\schematronTools\iso_abstract_expand.xsl">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\schematronTools\iso_dsdl_include.xsl">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\schematronTools\iso_schematron_skeleton_for_saxon.xsl">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\schematronTools\iso_svrl_for_xslt2.xsl">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\schematron\cii\XRechnung-CII-validation.sch">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Resources\schematron\ubl\XRechnung-UBL-validation.xsl">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    <Content Include="Resources\schematron\common.sch">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Resources\schematron\ubl\XRechnung-UBL-validation.sch">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+   
   </ItemGroup>
 
   <ItemGroup>

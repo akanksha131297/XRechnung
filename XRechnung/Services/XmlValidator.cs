@@ -108,15 +108,15 @@ namespace XRechnung.Services
             }
         }
 
-        public string GetSchematronXslPath(XRechnungDocumentType documentType)
+        public string[] GetSchematronPaths(XRechnungDocumentType documentType)
         {
-            var basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, _config.SchematronBasePath);
-            
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+
             return documentType switch
             {
-                XRechnungDocumentType.UBL => Path.Combine(basePath, _config.UblSchematronPath),
-                XRechnungDocumentType.CII => Path.Combine(basePath, _config.CiiSchematronPath),
-                _ => string.Empty
+                XRechnungDocumentType.UBL => _config.UblSchematronPaths.Select(p => Path.Combine(baseDir, p)).ToArray(),
+                XRechnungDocumentType.CII => new[] { Path.Combine(baseDir, _config.CiiSchematronPath) },
+                _ => Array.Empty<string>()
             };
         }
     }

@@ -138,16 +138,6 @@ namespace XRechnung.Services
                         messages.Add(CreateValidationMessage(report, nsManager, ValidationSeverity.Warning));
                     }
                 }
-
-                //  success message 
-                if (messages.Count == 0)
-                {
-                    messages.Add(new ValidationMessage
-                    {
-                        Severity = ValidationSeverity.Info,
-                        Message = "✓ No Schematron issues found - validation passed successfully."
-                    });
-                }
             }
             catch (Exception ex)
             {

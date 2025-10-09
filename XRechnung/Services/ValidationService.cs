@@ -14,7 +14,7 @@ namespace XRechnung.Services
         private readonly ValidationConfiguration _config;
 
         public ValidationService(
-            IXmlValidator xmlValidator, 
+            IXmlValidator xmlValidator,
             ISchematronValidator schematronValidator,
             ValidationConfiguration config)
         {
@@ -33,7 +33,7 @@ namespace XRechnung.Services
 
             try
             {
-                // Check well-formedness
+                //  Check well-formedness
                 var wellFormedResult = await _xmlValidator.IsWellFormedAsync(xmlPath).ConfigureAwait(false);
                 if (!wellFormedResult.IsSuccess)
                 {
@@ -52,7 +52,7 @@ namespace XRechnung.Services
                     Message = "✓ XML is well-formed."
                 });
 
-                // Determine document type
+                //  Determine document type
                 var documentTypeResult = await _xmlValidator.GetInvoiceTypeAsync(xmlPath).ConfigureAwait(false);
                 if (!documentTypeResult.IsSuccess)
                 {
@@ -79,40 +79,93 @@ namespace XRechnung.Services
                     Message = $"📋 Detected document type: {documentTypeName}"
                 });
 
-                // Get Schematron path
                 var xmlValidatorService = (XmlValidator)_xmlValidator;
-                var xsltPath = xmlValidatorService.GetSchematronXslPath(documentType);
-                
-                if (string.IsNullOrEmpty(xsltPath) || !File.Exists(xsltPath))
+
+                //  Run Schematron validation (compile and validate all .sch files)
+                var schematronPaths = xmlValidatorService.GetSchematronPaths(documentType);
+                var schematronToolsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, _config.SchematronToolsPath);
+                var allValidationsPassed = true;
+
+                foreach (var schematronPath in schematronPaths)
+                {
+                    if (!File.Exists(schematronPath))
+                    {
+                        messages.Add(new ValidationMessage
+                        {
+                            Severity = ValidationSeverity.Warning,
+                            Message = $"⚠ Schematron file not found: {schematronPath}"
+                        });
+                        continue;
+                    }
+
+                    string? tempXsltPath = null;
+
+                    try
+                    {
+                        // Compile .sch → .xslt
+                        tempXsltPath = Path.Combine(Path.GetTempPath(), $"{Path.GetFileNameWithoutExtension(schematronPath)}_{Guid.NewGuid():N}.xslt");
+                        var xsltPath = SchematronCompiler.Compile(schematronPath, schematronToolsDir, tempXsltPath);
+
+                        // Validate using compiled XSLT
+                        var schematronResult = await _schematronValidator.ValidateAsync(xmlPath, xsltPath).ConfigureAwait(false);
+                        if (schematronResult.IsSuccess)
+                        {
+                            messages.AddRange(schematronResult.Value);
+
+                            // Check if any validation errors were found
+                            var hasValidationErrors = schematronResult.Value.Any(m => m.Severity == ValidationSeverity.Error);
+                            if (hasValidationErrors)
+                                allValidationsPassed = false;
+                        }
+                        else
+                        {
+                            messages.Add(new ValidationMessage
+                            {
+                                Severity = ValidationSeverity.Error,
+                                Message = $"❌ Schematron validation failed ({Path.GetFileName(schematronPath)}): {schematronResult.Error}"
+                            });
+                            allValidationsPassed = false;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        messages.Add(new ValidationMessage
+                        {
+                            Severity = ValidationSeverity.Error,
+                            Message = $"❌ Schematron compilation/validation failed ({Path.GetFileName(schematronPath)}): {ex.Message}"
+                        });
+                        allValidationsPassed = false;
+                    }
+                    finally
+                    {
+                        // Always cleanup temporary XSLT file
+                        if (tempXsltPath != null)
+                        {
+                            try { if (File.Exists(tempXsltPath)) File.Delete(tempXsltPath); } catch { }
+                        }
+                    }
+                }
+
+                //  Determine overall validation result
+                bool isValid = allValidationsPassed;
+
+                // Add final summary message
+                if (isValid)
+                {
+                    messages.Add(new ValidationMessage
+                    {
+                        Severity = ValidationSeverity.Info,
+                        Message = "✓ All Schematron validations passed successfully."
+                    });
+                }
+                else
                 {
                     messages.Add(new ValidationMessage
                     {
                         Severity = ValidationSeverity.Error,
-                        Message = $"❌ Schematron XSLT not found for {documentTypeName}: {xsltPath}"
+                        Message = "❌ Validation failed - see errors above."
                     });
-
-                    return CreateValidationResult(xmlPath, documentType, messages, stopwatch.Elapsed, false);
                 }
-
-                // Run Schematron validation
-                var schematronResult = await _schematronValidator.ValidateAsync(xmlPath, xsltPath).ConfigureAwait(false);
-                if (!schematronResult.IsSuccess)
-                {
-                    messages.Add(new ValidationMessage
-                    {
-                        Severity = ValidationSeverity.Error,
-                        Message = $"❌ Schematron validation failed: {schematronResult.Error}"
-                    });
-
-                    return CreateValidationResult(xmlPath, documentType, messages, stopwatch.Elapsed, false);
-                }
-
-                // Add Schematron validation messages
-                messages.AddRange(schematronResult.Value);
-
-                // Determine overall validation success
-                var hasErrors = messages.Any(m => m.Severity == ValidationSeverity.Error);
-                var isValid = !hasErrors;
 
                 return CreateValidationResult(xmlPath, documentType, messages, stopwatch.Elapsed, isValid);
             }
@@ -129,10 +182,10 @@ namespace XRechnung.Services
         }
 
         private static Result<ValidationResult> CreateValidationResult(
-            string xmlPath, 
-            XRechnungDocumentType documentType, 
-            List<ValidationMessage> messages, 
-            TimeSpan validationTime, 
+            string xmlPath,
+            XRechnungDocumentType documentType,
+            List<ValidationMessage> messages,
+            TimeSpan validationTime,
             bool isValid)
         {
             var result = new ValidationResult
